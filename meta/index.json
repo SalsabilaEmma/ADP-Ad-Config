@@ -50,8 +50,11 @@
     },
     "com.sarifahnm.rufusbootableUSB.appguide.json": {
       "updated": "2026-11-20T10:03:32+07:00"
+    },
+    "com.stystudio.MinisoMS105.earbudsguide.json": {
+      "updated": "2026-11-29T23:00:36+07:00"
     }
   },
-  "generated": "2026-11-27T07:53:00+07:00",
+  "generated": "2026-11-29T23:00:36+07:00",
   "schema": 1
 }
