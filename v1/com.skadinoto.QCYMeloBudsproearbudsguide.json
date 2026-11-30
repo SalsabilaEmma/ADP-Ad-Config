@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "ads": {
+    "appOpen": {
+      "enabled": true,
+      "unitId": "ca-app-pub-7266045684564879/7566395092"
+    },
+    "banner": {
+      "enabled": true,
+      "unitId": "ca-app-pub-7266045684564879/3643249927"
+    },
+    "interstitial": {
+      "enabled": true,
+      "unitId": "ca-app-pub-7266045684564879/6253313427",
+      "everyNTaps": 3,
+      "cooldownSec": 30
+    },
+    "native": {
+      "enabled": true,
+      "unitId": "ca-app-pub-7266045684564879/1452200855"
+    }
+  }
+}
