@@ -63,6 +63,12 @@
     "com.stystudio.Aptkdoehd65Earbuds.appguide.json": {
       "updated": "2026-11-30T08:52:14+07:00"
     },
+    "com.stystudio.JLabgopopANC.earbudsguide.json": {
+      "updated": "2026-12-03T07:23:30+07:00"
+    },
+    "com.stystudio.JlabgoPopplus.earbudsguide.json": {
+      "updated": "2026-12-03T07:23:30+07:00"
+    },
     "com.stystudio.MinisoMS105.earbudsguide.json": {
       "updated": "2026-11-30T08:17:10+07:00"
     },
@@ -73,6 +79,6 @@
       "updated": "2026-11-29T23:05:38+07:00"
     }
   },
-  "generated": "2026-12-01T09:06:50+07:00",
+  "generated": "2026-12-03T07:23:30+07:00",
   "schema": 1
 }
