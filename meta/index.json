@@ -72,6 +72,9 @@
     "com.stystudio.MinisoMS105.earbudsguide.json": {
       "updated": "2026-11-30T08:17:10+07:00"
     },
+    "com.stystudio.iMartinerobotvacuum.guide.json": {
+      "updated": "2026-12-03T08:53:00+07:00"
+    },
     "com.stystudio.minisoMS217earbudsguide.json": {
       "updated": "2026-11-30T09:09:22+07:00"
     },
@@ -79,6 +82,6 @@
       "updated": "2026-11-29T23:05:38+07:00"
     }
   },
-  "generated": "2026-12-03T07:58:51+07:00",
+  "generated": "2026-12-03T08:53:00+07:00",
   "schema": 1
 }
