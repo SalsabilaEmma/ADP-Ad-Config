@@ -58,6 +58,13 @@ td.when small{display:block;color:var(--muted);font-size:12px}
 .note{font-size:13px;color:var(--muted)}
 .msg{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;color:var(--muted)}
 code{font-family:var(--mono);font-size:.92em}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:6px 12px;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.seg button[hidden]{display:none}
+.stat[role=button]{cursor:pointer}
+.stat[role=button]:hover{border-color:var(--accent)}
+.stat[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 </style>
 </head>
 <body>
@@ -74,6 +81,14 @@ code{font-family:var(--mono);font-size:.92em}
     <button type="button" id="reload">Muat ulang</button>
   </div>
 
+  <div class="seg" id="seg" role="group" aria-label="Filter status iklan">
+    <button type="button" data-k="all" aria-pressed="true">Semua</button>
+    <button type="button" data-k="prod" aria-pressed="false">Prod</button>
+    <button type="button" data-k="test" aria-pressed="false">Test</button>
+    <button type="button" data-k="mixed" aria-pressed="false" hidden>Campuran</button>
+    <button type="button" data-k="invalid" aria-pressed="false" hidden>Tidak valid</button>
+  </div>
+
   <div id="out"><div class="msg">Memuat daftar app...</div></div>
 
   <p class="note">TEST = unit dari publisher test Google. PROD = publisher lain di allowlist. Aturan validasi dibaca dari <code>schema/ad-config.schema.json</code>, sama dengan pre-commit hook. Waktu "Diubah" ditulis oleh pre-commit hook ke <code>meta/index.json</code>. Perubahan baru biasanya terlihat 40 sampai 90 detik setelah push. Edit lewat VS Code, bukan web GitHub, supaya tetap divalidasi hook.</p>
@@ -87,6 +102,10 @@ code{font-family:var(--mono);font-size:.92em}
   var LABEL = {appOpen:'App Open', banner:'Banner', interstitial:'Interstitial', native:'Native'};
   var rows = [];
   var unitRe = null;
+  var KINDS = ['all','prod','test','mixed','invalid'];
+  var KLABEL = {all:'Semua', prod:'Prod', test:'Test', mixed:'Campuran', invalid:'Tidak valid'};
+  var filter = 'all';
+  var loaded = false;
 
   function el(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
   function isInt(v){ return typeof v==='number' && Number.isInteger(v); }
@@ -119,6 +138,33 @@ code{font-family:var(--mono);font-size:.92em}
     var m=id.match(/^ca-app-pub-(\d{16})\//);
     if(!m) return 'bad';
     return m[1]===TEST_PUB ? 'test' : 'prod';
+  }
+
+  // Row status from ENABLED formats only: invalid | prod | test | mixed | off (all disabled).
+  function rowKind(r){
+    if(r.errors.length || !r.data) return 'invalid';
+    var hasProd=false, hasTest=false;
+    FORMATS.forEach(function(f){
+      var x=r.data.ads[f];
+      if(x.enabled===false) return;
+      var k=unitKind(x.unitId);
+      if(k==='prod') hasProd=true; else if(k==='test') hasTest=true;
+    });
+    if(hasProd && hasTest) return 'mixed';
+    if(hasProd) return 'prod';
+    if(hasTest) return 'test';
+    return 'off';
+  }
+
+  function hashKind(){
+    var h=(location.hash||'').replace(/^#/,'');
+    return KINDS.indexOf(h)>=0 ? h : 'all';
+  }
+  function setFilter(k){
+    if(KINDS.indexOf(k)<0) k='all';
+    filter=k;
+    history.replaceState(null,'',location.pathname+location.search+'#'+k);
+    render();
   }
 
   function fetchJson(url){
@@ -170,7 +216,7 @@ code{font-family:var(--mono);font-size:.92em}
         if(!a.updated && b.updated) return 1;
         return a.name<b.name?-1:1;
       });
-      rows=r; render();
+      rows=r; loaded=true; render();
     })
     .catch(function(err){
       document.getElementById('out').replaceChildren(el('div','msg',err.message));
@@ -192,22 +238,49 @@ code{font-family:var(--mono);font-size:.92em}
     return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
   }
 
-  function stat(n,label){ var s=el('div','stat'); s.appendChild(el('b',null,String(n))); s.appendChild(el('span',null,label)); return s; }
+  function stat(n,label,k){
+    var s=el('div','stat'); s.appendChild(el('b',null,String(n))); s.appendChild(el('span',null,label));
+    if(k){
+      s.setAttribute('role','button'); s.tabIndex=0;
+      s.setAttribute('aria-pressed', filter===k?'true':'false');
+      s.addEventListener('click',function(){ setFilter(k); });
+      s.addEventListener('keydown',function(ev){
+        if(ev.key==='Enter' || ev.key===' ' || ev.key==='Spacebar'){ ev.preventDefault(); setFilter(k); }
+      });
+    }
+    return s;
+  }
+
+  function renderSeg(counts){
+    var bs=document.querySelectorAll('#seg button');
+    for(var i=0;i<bs.length;i++){
+      var b=bs[i], k=b.getAttribute('data-k');
+      b.textContent=KLABEL[k]+(counts?' ('+counts[k]+')':'');
+      b.setAttribute('aria-pressed', filter===k?'true':'false');
+      b.hidden=(k==='mixed' || k==='invalid') && filter!==k && (!counts || counts[k]===0);
+    }
+  }
 
   function render(){
+    if(!loaded){ renderSeg(null); return; }
     var q=document.getElementById('q').value.trim().toLowerCase();
-    var view=rows.filter(function(r){ return !q || r.name.toLowerCase().indexOf(q)>=0; });
+    var counts={all:rows.length, prod:0, test:0, mixed:0, invalid:0, off:0};
+    rows.forEach(function(r){ r.kind=rowKind(r); counts[r.kind]++; });
+    var view=rows.filter(function(r){
+      return (filter==='all' || r.kind===filter) && (!q || r.name.toLowerCase().indexOf(q)>=0);
+    });
 
-    var invalid=rows.filter(function(r){ return r.errors.length; }).length;
-    var prod=rows.filter(function(r){ return r.data && !r.errors.length && FORMATS.some(function(f){ return unitKind(r.data.ads[f].unitId)==='prod'; }); }).length;
-    document.getElementById('stats').replaceChildren(
-      stat(rows.length,'app'),
-      stat(prod,'sudah pakai unit prod'),
-      stat(rows.length-prod-invalid,'masih unit test'),
-      stat(invalid,'tidak valid')
-    );
+    renderSeg(counts);
+    var cards=[stat(counts.all,'app','all'), stat(counts.prod,'sudah prod','prod'), stat(counts.test,'masih test','test')];
+    if(counts.mixed>0) cards.push(stat(counts.mixed,'campuran','mixed'));
+    if(counts.off>0) cards.push(stat(counts.off,'semua format mati'));
+    cards.push(stat(counts.invalid,'tidak valid','invalid'));
+    document.getElementById('stats').replaceChildren.apply(document.getElementById('stats'), cards);
 
-    if(!view.length){ document.getElementById('out').replaceChildren(el('div','msg', rows.length?'Tidak ada yang cocok.':'Belum ada file di v1/.')); return; }
+    if(!view.length){
+      var m=!rows.length ? 'Belum ada file di v1/.' : (q ? 'Tidak ada yang cocok.' : 'Tidak ada app di kategori ini.');
+      document.getElementById('out').replaceChildren(el('div','msg',m)); return;
+    }
 
     var wrap=el('div','tbl'), t=el('table'), thead=el('thead'), hr=el('tr');
     ['Package','Status'].concat(FORMATS.map(function(f){return LABEL[f];})).concat(['Tap','Cooldown','Diubah']).forEach(function(h){ hr.appendChild(el('th',null,h)); });
@@ -249,6 +322,12 @@ code{font-family:var(--mono);font-size:.92em}
 
   document.getElementById('q').addEventListener('input',render);
   document.getElementById('reload').addEventListener('click',load);
+  document.getElementById('seg').addEventListener('click',function(ev){
+    var b=ev.target.closest('button[data-k]'); if(b) setFilter(b.getAttribute('data-k'));
+  });
+  window.addEventListener('hashchange',function(){ filter=hashKind(); render(); });
+  filter=hashKind();
+  renderSeg(null);
   load();
 })();
 </script>
