@@ -24,6 +24,9 @@
     "com.dw.jblBar500MKmanual.json": {
       "updated": "2026-12-15T20:30:07+07:00"
     },
+    "com.dw.xrealOneglassesguide.json": {
+      "updated": "2026-12-16T07:56:46+07:00"
+    },
     "com.leowstudio.Aoceskbluetoothspeaker.guide.json": {
       "updated": "2026-11-12T08:57:54+07:00"
     },
@@ -112,6 +115,6 @@
       "updated": "2026-11-29T23:05:38+07:00"
     }
   },
-  "generated": "2026-12-15T22:07:31+07:00",
+  "generated": "2026-12-16T07:56:46+07:00",
   "schema": 1
 }
