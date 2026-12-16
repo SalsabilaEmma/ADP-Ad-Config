@@ -12,6 +12,9 @@
     "com.dw.Etekcitysmartscale.appGuide.json": {
       "updated": "2026-12-14T16:03:29+07:00"
     },
+    "com.dw.NinjaproConnectGrillguide.json": {
+      "updated": "2026-12-16T09:04:36+07:00"
+    },
     "com.dw.XREALxbxA01plus.smartglassesguide.json": {
       "updated": "2026-12-15T22:07:31+07:00"
     },
@@ -115,6 +118,6 @@
       "updated": "2026-11-29T23:05:38+07:00"
     }
   },
-  "generated": "2026-12-16T07:56:46+07:00",
+  "generated": "2026-12-16T09:04:36+07:00",
   "schema": 1
 }
