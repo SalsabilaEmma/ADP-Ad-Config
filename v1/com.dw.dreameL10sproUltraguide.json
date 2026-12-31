@@ -12,7 +12,7 @@
     "interstitial": {
       "enabled": true,
       "unitId": "ca-app-pub-3582973571406731/4082208945",
-      "everyNTaps": 10,
+      "everyNTaps": 3,
       "cooldownSec": 30
     },
     "native": {
